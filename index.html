@@ -337,6 +337,7 @@ html.afts-boxed #afts-site-hd,html.afts-boxed #afts-site-ft{display:none}
   function stopped(action, why){
     if (navigator.onLine === false) return { ok:false, code:"OFFLINE", message:"This computer is not connected to the internet." };
     var n = action === "activate" ? 1 : action === "program" ? 2 : 3;
+    if (n === 2) return { ok:false, code:"OFFLINE", message:"You are signed in, but the program did not arrive. Try again in a minute, or write to info@advfood.tech. Code 2" + why };
     return { ok:false, code:"OFFLINE", message:(String(why).charAt(0) === "P" ? "The token server had a fault. Try again in a minute." :
       "Something in this browser or network stops the call to the token server, often an ad blocker, a VPN or a company firewall. Try another browser or a private window.") + " Code " + n + why };
   }
@@ -351,7 +352,7 @@ html.afts-boxed #afts-site-hd,html.afts-boxed #afts-site-ft{display:none}
   function open(s){
     if (typeof DecompressionStream === "undefined") { busy(false); say("This browser is too old for AdvPID CAD. Update it, or use a current Chrome, Edge, Firefox or Safari.", true); return; }
     busy(true);
-    call({ action:"program", sid:s.sid }, function(r){
+    call({ action:"program", session:s.sid }, function(r){
       if (!r.ok) {
         if (r.code !== "OFFLINE") forget();
         busy(false); say(r.message || "The program could not be opened. Try again.", true); return;
